@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grace Waters Estate — Admin Panel</title>
+
+  <style>
+    :root { --brand:#b79011; --muted:#6b7280; --card:#ffffff; }
+    body { margin:0; font-family: Inter, Arial, sans-serif; background:#f6f7f9; color:#111827; }
+
+    /* Header */
+    header {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 18px;
+      background:linear-gradient(90deg, #813a3a, #621111);
+      color:#fff;
+      box-shadow:0 2px 8px rgba(0,0,0,0.08);
+    }
+    .brand { display:flex; align-items:center; }
+    .brand img { height:40px; width:auto; margin-right:10px; }
+    .brand h1 { margin:0; font-size:18px; color:#fff; }
+    .brand p { margin:0; font-size:13px; color:#e5f4eb; }
+
+    main { padding:20px; }
+    h2 { font-size:18px; margin-bottom:10px; }
+
+    /* Table */
+    table { width:100%; border-collapse:collapse; margin-top:10px; background:#fff; border-radius:8px; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,0.06); }
+    th, td { padding:10px 12px; border-bottom:1px solid #eee; font-size:14px; text-align:left; }
+    th { background:#f9fafb; font-weight:600; color:#374151; }
+    tr:hover { background:#f3f4f6; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="Grace Waters Logo">
+      <div>
+        <h1>Grace Waters Admin</h1>
+        <p>Transaction & Booking Records</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h2>Booking Records</h2>
+    <div id="table-container">Loading data…</div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script>
+    const sheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwRptK54IzWbvMQRWyW1fBptsXTQ_0Ir5vbqMrNI4K1YtnywtnfZkWkta_h7EIvHDrtE0dPxOFg-eJ/pub?gid=330305622&single=true&output=csv";
+
+    Papa.parse(sheetUrl, {
+      download: true,
+      header: true,
+      complete: function(results) {
+        const data = results.data.filter(row => Object.values(row).some(v => v.trim() !== ""));
+        if (!data.length) {
+          document.getElementById("table-container").innerHTML = "<p>No records yet.</p>";
+          return;
+        }
+
+        let html = "<table><thead><tr>";
+        Object.keys(data[0]).forEach(key => { html += `<th>${key}</th>`; });
+        html += "</tr></thead><tbody>";
+
+        data.forEach(row => {
+          html += "<tr>";
+          Object.values(row).forEach(val => { html += `<td>${val}</td>`; });
+          html += "</tr>";
+        });
+
+        html += "</tbody></table>";
+        document.getElementById("table-container").innerHTML = html;
+      }
+    });
+  </script>
+</body>
+</html>
